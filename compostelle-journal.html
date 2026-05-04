@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Mes Souvenirs de Compostelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f5efe0;
+    --parchment-dark: #e8dcc8;
+    --ink: #2c2416;
+    --ink-light: #5a4e3a;
+    --shell: #8b6914;
+    --shell-light: #c9a84c;
+    --rust: #9b4321;
+    --sage: #6b7c5a;
+    --sky: #7a9fb5;
+    --warm-white: #faf6ee;
+    --shadow: rgba(44, 36, 22, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    font-size: 16px;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--ink);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--shell-light);
+    letter-spacing: 0.04em;
+  }
+  .header-shell {
+    font-size: 1.4rem;
+    opacity: 0.85;
+  }
+  .btn-new {
+    background: var(--shell);
+    color: var(--warm-white);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+  }
+  .btn-new:hover { background: var(--shell-light); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px 10px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.78rem;
+    color: rgba(201, 168, 76, 0.5);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--shell-light);
+    border-bottom: 2px solid var(--shell-light);
+  }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== LIST VIEW ===== */
+  .list-view { padding: 20px 16px; }
+  .cover-banner {
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 24px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 120%, rgba(139,105,20,0.3) 0%, transparent 70%);
+  }
+  .cover-banner .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--shell-light);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  .cover-banner h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-style: italic;
+    color: var(--warm-white);
+    line-height: 1.1;
+  }
+  .cover-banner .shell-icon {
+    font-size: 2rem;
+    margin-top: 10px;
+    display: block;
+    opacity: 0.7;
+  }
+  .total-bar {
+    display: flex;
+    justify-content: space-around;
+    background: var(--warm-white);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--parchment-dark);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--shell);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ink-light);
+    font-style: italic;
+    font-size: 1rem;
+  }
+  .empty-shell { font-size: 2.5rem; margin-bottom: 10px; }
+
+  /* ETAPE CARD */
+  .etape-card {
+    background: var(--warm-white);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px var(--shadow);
+    border: 1px solid var(--parchment-dark);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .etape-card:active { transform: scale(0.98); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .etape-num {
+    background: var(--ink);
+    color: var(--shell-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-route {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta {
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    margin-top: 2px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-km {
+    color: var(--shell);
+    font-weight: 600;
+  }
+  .card-icons { display: flex; gap: 4px; flex-shrink: 0; font-size: 1rem; }
+  .card-thumb {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+    border-top: 1px solid var(--parchment-dark);
+  }
+  .card-preview {
+    padding: 8px 14px 12px;
+    font-size: 0.9rem;
+    color: var(--ink-light);
+    font-style: italic;
+    border-top: 1px solid var(--parchment-dark);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.4;
+  }
+
+  /* ===== FORM VIEW ===== */
+  .form-view {
+    padding: 0;
+    padding-bottom: 40px;
+  }
+  .form-header {
+    background: var(--warm-white);
+    padding: 16px 16px 0;
+    border-bottom: 1px solid var(--parchment-dark);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--ink);
+    text-align: center;
+    padding-bottom: 12px;
+  }
+  .form-body { padding: 16px; }
+
+  .field-group {
+    margin-bottom: 20px;
+  }
+  .field-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+    display: block;
+    font-family: 'Crimson Pro', serif;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 80px;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    background: var(--warm-white);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--shell);
+    box-shadow: 0 0 0 3px rgba(139,105,20,0.12);
+  }
+  textarea {
+    resize: none;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+  textarea.tall { min-height: 160px; }
+
+  /* ICON SELECTORS */
+  .icon-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .icon-btn {
+    background: var(--warm-white);
+    border: 2px solid var(--parchment-dark);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .icon-btn.selected {
+    border-color: var(--shell);
+    background: rgba(139,105,20,0.1);
+    transform: scale(1.1);
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* PHOTO SECTION */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    object-fit: cover;
+    width: 100%;
+    border: 1px solid var(--parchment-dark);
+    position: relative;
+  }
+  .photo-item {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--parchment-dark);
+  }
+  .photo-delete {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(44,36,22,0.7);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .photo-add {
+    aspect-ratio: 1;
+    border: 2px dashed var(--parchment-dark);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink-light);
+    font-size: 0.8rem;
+    gap: 4px;
+    transition: border-color 0.2s;
+    background: var(--warm-white);
+  }
+  .photo-add:hover { border-color: var(--shell); }
+  .photo-add .plus { font-size: 1.8rem; line-height: 1; color: var(--shell); }
+  #photoInput { display: none; }
+
+  /* STAMP */
+  .stamp-zone {
+    width: 120px;
+    height: 120px;
+    border: 2px dashed var(--parchment-dark);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin: 0 auto;
+    font-size: 0.75rem;
+    color: var(--ink-light);
+    text-align: center;
+    gap: 4px;
+    overflow: hidden;
+    background: var(--warm-white);
+    transition: border-color 0.2s;
+  }
+  .stamp-zone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .stamp-zone:hover { border-color: var(--shell); }
+  #stampInput { display: none; }
+
+  /* DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 16px;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--parchment-dark);
+  }
+  .section-divider span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  /* BUTTONS */
+  .btn-save {
+    width: 100%;
+    background: var(--ink);
+    color: var(--shell-light);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 24px;
+  }
+  .btn-save:hover { background: #1a150c; }
+  .btn-delete {
+    width: 100%;
+    background: transparent;
+    color: var(--rust);
+    border: 1px solid var(--rust);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-view {
+    padding: 0;
+    padding-bottom: 40px;
+  }
+  .detail-hero {
+    position: relative;
+    background: var(--ink);
+    padding: 24px 16px 20px;
+  }
+  .detail-back {
+    background: none;
+    border: none;
+    color: var(--shell-light);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.04em;
+  }
+  .detail-etape-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--shell-light);
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+  .detail-route {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-style: italic;
+    color: var(--warm-white);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .detail-meta-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .detail-km {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--shell-light);
+    font-weight: 600;
+  }
+  .detail-date { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+  .detail-icons-row { font-size: 1.3rem; }
+  .detail-body { padding: 16px; }
+  .detail-section {
+    margin-bottom: 20px;
+  }
+  .detail-section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .detail-text {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--ink);
+    white-space: pre-wrap;
+    background: var(--warm-white);
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--parchment-dark);
+  }
+  .detail-photos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .detail-photos img {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    max-height: 200px;
+    border: 1px solid var(--parchment-dark);
+    cursor: pointer;
+  }
+  .detail-stamp {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--parchment-dark);
+    display: block;
+    margin: 0 auto;
+  }
+  .btn-edit {
+    width: 100%;
+    background: var(--warm-white);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    margin-top: 20px;
+    transition: background 0.2s;
+  }
+  .btn-edit:hover { background: var(--parchment-dark); }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--shell-light);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    transition: transform 0.3s ease;
+    z-index: 500;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SEPARATOR LINE */
+  hr.parchment { border: none; border-top: 1px solid var(--parchment-dark); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <span class="header-shell">🐚</span>
+  <span class="header-title">Mes Souvenirs de Compostelle</span>
+  <button class="btn-new" onclick="showNewForm()">+ Étape</button>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showList()" id="tab-list">Journal</div>
+  <div class="tab" onclick="showNewForm()" id="tab-form">Nouvelle étape</div>
+</div>
+
+<!-- LIST VIEW -->
+<div class="view active" id="view-list">
+  <div class="list-view">
+    <div class="cover-banner">
+      <div class="subtitle">Un journal de pèlerin</div>
+      <h1>Compostelle</h1>
+      <span class="shell-icon">🐚</span>
+    </div>
+    <div class="total-bar" id="totalBar">
+      <div class="stat"><span class="stat-num" id="statEtapes">0</span><span class="stat-label">Étapes</span></div>
+      <div class="stat"><span class="stat-num" id="statKm">0</span><span class="stat-label">Kilomètres</span></div>
+      <div class="stat"><span class="stat-num" id="statPhotos">0</span><span class="stat-label">Photos</span></div>
+    </div>
+    <div class="section-title">Mes étapes</div>
+    <div id="etapesList"></div>
+  </div>
+</div>
+
+<!-- FORM VIEW -->
+<div class="view" id="view-form">
+  <div class="form-view">
+    <div class="form-header">
+      <div class="form-title" id="formTitle">Nouvelle étape</div>
+    </div>
+    <div class="form-body">
+
+      <div class="field-row-3">
+        <div>
+          <label class="field-label">De</label>
+          <input type="text" id="f-de" placeholder="Saint-Jean…">
+        </div>
+        <div>
+          <label class="field-label">À</label>
+          <input type="text" id="f-a" placeholder="Roncevaux…">
+        </div>
+        <div>
+          <label class="field-label">km</label>
+          <input type="number" id="f-km" placeholder="25" min="0" max="999">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label class="field-label">Date</label>
+          <input type="date" id="f-date">
+        </div>
+        <div>
+          <label class="field-label">Étape n°</label>
+          <input type="number" id="f-etape" placeholder="1" min="1">
+        </div>
+      </div>
+
+      <div class="section-divider"><span>Météo</span></div>
+      <div class="field-group">
+        <label class="field-label">Temps qu'il faisait</label>
+        <div class="icon-selector" id="meteo-selector">
+          <button class="icon-btn" data-val="☀️">☀️</button>
+          <button class="icon-btn" data-val="⛅">⛅</button>
+          <button class="icon-btn" data-val="🌧️">🌧️</button>
+          <button class="icon-btn" data-val="⛈️">⛈️</button>
+          <button class="icon-btn" data-val="❄️">❄️</button>
+          <button class="icon-btn" data-val="🌫️">🌫️</button>
+          <button class="icon-btn" data-val="🔥">🔥</button>
+          <button class="icon-btn" data-val="🥶">🥶</button>
+        </div>
+      </div>
+
+      <div class="section-divider"><span>Comment je me sens</span></div>
+      <div class="field-group">
+        <label class="field-label">Mon état</label>
+        <div class="icon-selector" id="etat-selector">
+          <button class="icon-btn" data-val="😊">😊</button>
+          <button class="icon-btn" data-val="😔">😔</button>
+          <button class="icon-btn" data-val="🤢">🤢</button>
+          <button class="icon-btn" data-val="💪">💪</button>
+          <button class="icon-btn" data-val="😴">😴</button>
+          <button class="icon-btn" data-val="🙏">🙏</button>
+          <button class="icon-btn" data-val="🥹">🥹</button>
+          <button class="icon-btn" data-val="🦶">🦶</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Comment je me sens — notes libres</label>
+        <textarea id="f-sens" placeholder="Physiquement, moralement… Comment était cette étape pour moi?"></textarea>
+      </div>
+
+      <div class="section-divider"><span>Rencontres & nuit</span></div>
+      <div class="field-row">
+        <div>
+          <label class="field-label">J'ai marché avec</label>
+          <textarea id="f-avec" style="min-height:80px" placeholder="Noms, rencontres…"></textarea>
+        </div>
+        <div>
+          <label class="field-label">J'ai dormi à</label>
+          <textarea id="f-dormi" style="min-height:80px" placeholder="Albergue, gîte, nom…"></textarea>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Ce dont je me souviendrai le plus</label>
+        <textarea id="f-souvenir" class="tall" placeholder="Le moment, le paysage, la personne, l'émotion…"></textarea>
+      </div>
+
+      <div class="section-divider"><span>Photos</span></div>
+      <div class="field-group">
+        <label class="field-label">Ajouter des photos</label>
+        <div class="photo-grid" id="photoGrid">
+          <div class="photo-add" onclick="document.getElementById('photoInput').click()">
+            <span class="plus">+</span>
+            <span>Photo</span>
+          </div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple onchange="addPhotos(event)">
+      </div>
+
+      <div class="section-divider"><span>Tampon / Sello</span></div>
+      <div class="field-group" style="text-align:center;">
+        <label class="field-label" style="text-align:center;display:block;">Tampon du jour</label>
+        <div class="stamp-zone" id="stampZone" onclick="document.getElementById('stampInput').click()">
+          <span style="font-size:1.5rem;opacity:0.4;">🔵</span>
+          <span>Ajouter un tampon</span>
+        </div>
+        <input type="file" id="stampInput" accept="image/*" onchange="addStamp(event)">
+      </div>
+
+      <button class="btn-save" onclick="saveEtape()">✦ Enregistrer cette étape</button>
+      <button class="btn-delete" id="btnDelete" style="display:none" onclick="deleteEtape()">Supprimer cette étape</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="view" id="view-detail">
+  <div class="detail-view" id="detailContent"></div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== STATE =====================
+let etapes = JSON.parse(localStorage.getItem('camino_etapes') || '[]');
+let editingId = null;
+let formPhotos = []; // [{data: base64}]
+let formStamp = null;
+let meteoSelected = [];
+let etatSelected = [];
+
+// ===================== STORAGE =====================
+function save() {
+  localStorage.setItem('camino_etapes', JSON.stringify(etapes));
+}
+
+// ===================== NAVIGATION =====================
+function showList() {
+  setView('view-list');
+  setTab('tab-list');
+  renderList();
+}
+function showNewForm() {
+  editingId = null;
+  resetForm();
+  document.getElementById('formTitle').textContent = 'Nouvelle étape';
+  document.getElementById('btnDelete').style.display = 'none';
+  setView('view-form');
+  setTab('tab-form');
+}
+function showEditForm(id) {
+  const e = etapes.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  resetForm();
+  document.getElementById('formTitle').textContent = 'Modifier l\'étape';
+  document.getElementById('btnDelete').style.display = 'block';
+  // Fill fields
+  document.getElementById('f-de').value = e.de || '';
+  document.getElementById('f-a').value = e.a || '';
+  document.getElementById('f-km').value = e.km || '';
+  document.getElementById('f-date').value = e.date || '';
+  document.getElementById('f-etape').value = e.etape || '';
+  document.getElementById('f-sens').value = e.sens || '';
+  document.getElementById('f-avec').value = e.avec || '';
+  document.getElementById('f-dormi').value = e.dormi || '';
+  document.getElementById('f-souvenir').value = e.souvenir || '';
+  // Icons
+  meteoSelected = [...(e.meteo || [])];
+  etatSelected = [...(e.etat || [])];
+  refreshIconSelectors();
+  // Photos
+  formPhotos = [...(e.photos || [])];
+  formStamp = e.stamp || null;
+  refreshPhotoGrid();
+  refreshStamp();
+  setView('view-form');
+  setTab('tab-form');
+}
+function showDetail(id) {
+  const e = etapes.find(x => x.id === id);
+  if (!e) return;
+  renderDetail(e);
+  setView('view-detail');
+}
+function setView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function setTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+// ===================== LIST =====================
+function renderList() {
+  const list = document.getElementById('etapesList');
+  const sorted = [...etapes].sort((a,b) => (a.etape||999) - (b.etape||999));
+
+  // Stats
+  const totalKm = etapes.reduce((s,e) => s + (parseFloat(e.km)||0), 0);
+  const totalPhotos = etapes.reduce((s,e) => s + (e.photos||[]).length, 0);
+  document.getElementById('statEtapes').textContent = etapes.length;
+  document.getElementById('statKm').textContent = Math.round(totalKm);
+  document.getElementById('statPhotos').textContent = totalPhotos;
+
+  if (sorted.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-shell">🐚</div>Votre journal est vide.<br>Commencez par ajouter une étape!</div>`;
+    return;
+  }
+  list.innerHTML = sorted.map(e => {
+    const route = [e.de, e.a].filter(Boolean).join(' → ') || 'Étape sans nom';
+    const meteoIcons = (e.meteo||[]).join('');
+    const etatIcons = (e.etat||[]).join('');
+    const firstPhoto = (e.photos||[])[0];
+    const dateStr = e.date ? new Date(e.date + 'T12:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) : '';
+    return `
+    <div class="etape-card" onclick="showDetail('${e.id}')">
+      <div class="card-header">
+        <div class="etape-num">${e.etape||'?'}</div>
+        <div class="card-info">
+          <div class="card-route">${route}</div>
+          <div class="card-meta">
+            ${e.km ? `<span class="card-km">${e.km} km</span>` : ''}
+            ${dateStr ? `<span>${dateStr}</span>` : ''}
+          </div>
+        </div>
+        <div class="card-icons">${meteoIcons}${etatIcons}</div>
+      </div>
+      ${firstPhoto ? `<img class="card-thumb" src="${firstPhoto.data}" alt="">` : ''}
+      ${e.souvenir ? `<div class="card-preview">${e.souvenir}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ===================== DETAIL =====================
+function renderDetail(e) {
+  const route = [e.de, e.a].filter(Boolean).join(' → ') || 'Étape';
+  const meteoIcons = (e.meteo||[]).join(' ');
+  const etatIcons = (e.etat||[]).join(' ');
+  const dateStr = e.date ? new Date(e.date + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : '';
+  const photos = e.photos || [];
+
+  let html = `
+  <div class="detail-hero">
+    <button class="detail-back" onclick="showList()">← Journal</button>
+    <div class="detail-etape-label">Étape ${e.etape||'—'}</div>
+    <div class="detail-route">${route}</div>
+    <div class="detail-meta-row">
+      ${e.km ? `<div class="detail-km">${e.km} km</div>` : ''}
+      ${dateStr ? `<div class="detail-date">${dateStr}</div>` : ''}
+    </div>
+    ${(meteoIcons||etatIcons) ? `<div class="detail-icons-row" style="margin-top:10px;">${meteoIcons} &nbsp; ${etatIcons}</div>` : ''}
+  </div>
+  <div class="detail-body">`;
+
+  if (e.sens) html += `
+    <div class="detail-section">
+      <div class="detail-section-title">Comment je me sens</div>
+      <div class="detail-text">${e.sens}</div>
+    </div>`;
+
+  if (e.avec || e.dormi) html += `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      ${e.avec ? `<div class="detail-section"><div class="detail-section-title">J'ai marché avec</div><div class="detail-text" style="min-height:60px;">${e.avec}</div></div>` : '<div></div>'}
+      ${e.dormi ? `<div class="detail-section"><div class="detail-section-title">J'ai dormi à</div><div class="detail-text" style="min-height:60px;">${e.dormi}</div></div>` : ''}
+    </div>`;
+
+  if (e.souvenir) html += `
+    <div class="detail-section">
+      <div class="detail-section-title">Ce dont je me souviendrai le plus</div>
+      <div class="detail-text">${e.souvenir}</div>
+    </div>`;
+
+  if (photos.length > 0) html += `
+    <div class="detail-section">
+      <div class="detail-section-title">Photos</div>
+      <div class="detail-photos">
+        ${photos.map((p,i) => `<img src="${p.data}" alt="" onclick="openLightbox('${e.id}',${i})">`).join('')}
+      </div>
+    </div>`;
+
+  if (e.stamp) html += `
+    <div class="detail-section" style="text-align:center;">
+      <div class="detail-section-title">Tampon</div>
+      <img src="${e.stamp}" class="detail-stamp" alt="Tampon">
+    </div>`;
+
+  html += `
+    <button class="btn-edit" onclick="showEditForm('${e.id}')">✎ Modifier cette étape</button>
+  </div>`;
+
+  document.getElementById('detailContent').innerHTML = html;
+}
+
+// ===================== FORM =====================
+function resetForm() {
+  ['f-de','f-a','f-km','f-date','f-etape','f-sens','f-avec','f-dormi','f-souvenir'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  meteoSelected = [];
+  etatSelected = [];
+  formPhotos = [];
+  formStamp = null;
+  refreshIconSelectors();
+  refreshPhotoGrid();
+  refreshStamp();
+}
+
+// Icon selectors (multi-select)
+document.querySelectorAll('#meteo-selector .icon-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.val;
+    const i = meteoSelected.indexOf(val);
+    if (i >= 0) meteoSelected.splice(i, 1);
+    else meteoSelected.push(val);
+    refreshIconSelectors();
+  });
+});
+document.querySelectorAll('#etat-selector .icon-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.val;
+    const i = etatSelected.indexOf(val);
+    if (i >= 0) etatSelected.splice(i, 1);
+    else etatSelected.push(val);
+    refreshIconSelectors();
+  });
+});
+function refreshIconSelectors() {
+  document.querySelectorAll('#meteo-selector .icon-btn').forEach(btn => {
+    btn.classList.toggle('selected', meteoSelected.includes(btn.dataset.val));
+  });
+  document.querySelectorAll('#etat-selector .icon-btn').forEach(btn => {
+    btn.classList.toggle('selected', etatSelected.includes(btn.dataset.val));
+  });
+}
+
+// Photos
+function addPhotos(evt) {
+  const files = Array.from(evt.target.files);
+  let pending = files.length;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      formPhotos.push({ data: e.target.result });
+      pending--;
+      if (pending === 0) refreshPhotoGrid();
+    };
+    reader.readAsDataURL(file);
+  });
+  evt.target.value = '';
+}
+function removePhoto(i) {
+  formPhotos.splice(i, 1);
+  refreshPhotoGrid();
+}
+function refreshPhotoGrid() {
+  const grid = document.getElementById('photoGrid');
+  const thumbs = formPhotos.map((p, i) => `
+    <div class="photo-item">
+      <img src="${p.data}" alt="">
+      <button class="photo-delete" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('');
+  grid.innerHTML = thumbs + `
+    <div class="photo-add" onclick="document.getElementById('photoInput').click()">
+      <span class="plus">+</span><span>Photo</span>
+    </div>`;
+}
+
+// Stamp
+function addStamp(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { formStamp = e.target.result; refreshStamp(); };
+  reader.readAsDataURL(file);
+  evt.target.value = '';
+}
+function refreshStamp() {
+  const zone = document.getElementById('stampZone');
+  if (formStamp) {
+    zone.innerHTML = `<img src="${formStamp}" alt="Tampon">`;
+  } else {
+    zone.innerHTML = `<span style="font-size:1.5rem;opacity:0.4;">🔵</span><span>Ajouter un tampon</span>`;
+  }
+}
+
+// Save
+function saveEtape() {
+  const de = document.getElementById('f-de').value.trim();
+  const a = document.getElementById('f-a').value.trim();
+  if (!de && !a) { showToast('Entrez au moins un lieu'); return; }
+
+  const etape = {
+    id: editingId || Date.now().toString(),
+    de, a,
+    km: document.getElementById('f-km').value || '',
+    date: document.getElementById('f-date').value,
+    etape: parseInt(document.getElementById('f-etape').value) || null,
+    meteo: [...meteoSelected],
+    etat: [...etatSelected],
+    sens: document.getElementById('f-sens').value.trim(),
+    avec: document.getElementById('f-avec').value.trim(),
+    dormi: document.getElementById('f-dormi').value.trim(),
+    souvenir: document.getElementById('f-souvenir').value.trim(),
+    photos: [...formPhotos],
+    stamp: formStamp,
+  };
+
+  if (editingId) {
+    const idx = etapes.findIndex(x => x.id === editingId);
+    if (idx >= 0) etapes[idx] = etape;
+  } else {
+    etapes.push(etape);
+  }
+  save();
+  showToast('Étape enregistrée 🐚');
+  showList();
+}
+
+function deleteEtape() {
+  if (!editingId) return;
+  if (!confirm('Supprimer cette étape?')) return;
+  etapes = etapes.filter(x => x.id !== editingId);
+  save();
+  showToast('Étape supprimée');
+  showList();
+}
+
+// ===================== LIGHTBOX =====================
+let currentLightboxEtapeId = null;
+let currentLightboxIdx = 0;
+function openLightbox(etapeId, idx) {
+  currentLightboxEtapeId = etapeId;
+  currentLightboxIdx = idx;
+  const e = etapes.find(x => x.id === etapeId);
+  if (!e) return;
+  document.getElementById('lightboxImg').src = e.photos[idx].data;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== INIT =====================
+renderList();
+</script>
+</body>
+</html>
